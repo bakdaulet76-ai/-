@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f25725">
+  <meta name="description" content="A bright, private Secret Santa draw for your friends.">
+  <title>Secret Santa 2027 — Make the mystery merry</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --orange: #f25725;
+      --orange-dark: #d9431b;
+      --yellow: #ffe54f;
+      --pink: #ff83b4;
+      --pink-light: #ffd1e1;
+      --magenta: #d91468;
+      --wine: #6f143f;
+      --ink: #271322;
+      --cream: #fff5e8;
+      --line: rgba(39, 19, 34, .18);
+      --sans: "Arial Black", "Segoe UI", Arial, sans-serif;
+      --body: "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--orange); color: var(--ink); font-family: var(--body); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1200px, calc(100% - 64px)); margin-inline: auto; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+      border: 0;
+    }
+    .section-kicker { margin: 0 0 18px; font-size: 11px; font-weight: 900; letter-spacing: .17em; text-transform: uppercase; }
+    .display { margin: 0; font-family: var(--sans); font-weight: 900; letter-spacing: -.085em; line-height: .82; text-transform: uppercase; }
+
+    .hero {
+      position: relative;
+      display: flex;
+      min-height: 100svh;
+      align-items: center;
+      overflow: hidden;
+      isolation: isolate;
+      background: radial-gradient(ellipse at 82% 55%, rgba(255, 164, 64, .48), transparent 34%), var(--orange);
+    }
+    .hero::after {
+      position: absolute;
+      z-index: -1;
+      right: -9vw;
+      bottom: -28vw;
+      width: 65vw;
+      height: 65vw;
+      border: 1px solid rgba(255, 229, 79, .28);
+      border-radius: 50%;
+      content: "";
+    }
+    .hero-nav {
+      position: absolute;
+      z-index: 4;
+      top: 0;
+      left: 0;
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      padding: 27px 32px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-star { color: var(--yellow); font-size: 21px; }
+    .nav-note { opacity: .76; }
+    .hero-content { position: relative; z-index: 2; width: 100%; padding-block: 100px 65px; }
+    .hero .section-kicker { color: var(--yellow); }
+    .hero h1 {
+      position: relative;
+      z-index: 2;
+      width: max-content;
+      max-width: 100%;
+      color: var(--yellow);
+      font-size: clamp(72px, 16.8vw, 224px);
+    }
+    .hero h1 span { display: block; }
+    .hero-subline { display: flex; align-items: center; gap: 15px; margin-top: 31px; font-size: clamp(15px, 2vw, 23px); font-weight: 800; letter-spacing: -.02em; }
+    .hero-subline::before { width: 42px; height: 3px; background: var(--ink); content: ""; }
+    .hero-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 43px; }
+    .hero-link {
+      display: inline-flex;
+      min-height: 47px;
+      align-items: center;
+      gap: 15px;
+      padding: 0 18px;
+      border: 1px solid var(--ink);
+      border-radius: 99px;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .05em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: background .2s, color .2s, transform .2s;
+    }
+    .hero-link:hover { transform: translateY(-2px); background: var(--ink); color: var(--yellow); }
+    .scroll-cue { font-size: 10px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
+    .gift-stage {
+      position: fixed;
+      z-index: 1;
+      top: 50%;
+      right: 4%;
+      display: grid;
+      width: clamp(260px, 37vw, 500px);
+      aspect-ratio: 1;
+      place-items: center;
+      pointer-events: none;
+      transform: translateY(calc(-46% + var(--lift, 0px)));
+      perspective: 1000px;
+      transition: opacity .12s linear;
+    }
+    .gift-motion {
+      width: 100%;
+      height: 100%;
+      transform: perspective(950px) rotateY(var(--turn, -14deg)) rotateZ(var(--tilt, -8deg)) scale(var(--scale, .85));
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .gift-art { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 26px 20px rgba(89, 29, 21, .22)); }
+    .hero-footnote { position: absolute; right: 32px; bottom: 20px; z-index: 2; font-size: 9px; font-weight: 800; letter-spacing: .11em; opacity: .7; text-transform: uppercase; }
+
+    .reveal-section { min-height: 94svh; padding-block: clamp(65px, 9vw, 120px); overflow: hidden; background: var(--pink); }
+    .reveal-grid { display: grid; grid-template-columns: 1fr .93fr; align-items: center; gap: clamp(35px, 7vw, 90px); }
+    .reveal-section h2 { max-width: 720px; font-size: clamp(54px, 8.3vw, 108px); }
+    .reveal-section h2 span { display: block; color: var(--cream); }
+    .reveal-copy { max-width: 460px; margin: 25px 0 0; font-size: 15px; line-height: 1.65; }
+    .countdown-card {
+      position: relative;
+      min-height: 425px;
+      padding: 28px;
+      overflow: hidden;
+      border: 1px solid rgba(39, 19, 34, .22);
+      border-radius: 6px;
+      background: var(--pink-light);
+      box-shadow: 12px 12px 0 rgba(111, 20, 63, .18);
+    }
+    .countdown-label { position: relative; z-index: 2; margin: 0; font-size: 10px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
+    .countdown-gift { position: absolute; top: 12%; left: 50%; width: min(73%, 300px); height: 55%; transform: translateX(-50%) rotate(-5deg); }
+    .countdown-grid {
+      position: absolute;
+      right: 22px;
+      bottom: 22px;
+      left: 22px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    .time-unit { text-align: center; }
+    .time-unit + .time-unit { border-left: 1px solid var(--line); }
+    .time-number { display: block; font-family: var(--sans); font-size: clamp(24px, 3.3vw, 38px); letter-spacing: -.07em; line-height: 1; }
+    .time-label { display: block; margin-top: 6px; font-size: 8px; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; }
+
+    .draw-section { padding-block: clamp(70px, 9vw, 115px); background: var(--magenta); color: var(--cream); }
+    .draw-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 36px; }
+    .draw-heading .section-kicker { color: var(--yellow); }
+    .draw-heading h2 { color: var(--yellow); font-size: clamp(58px, 10.2vw, 132px); }
+    .draw-heading p { max-width: 290px; margin: 0 0 6px; font-size: 13px; line-height: 1.6; }
+    .draw-panel { display: grid; grid-template-columns: .85fr 1.15fr; gap: 28px; padding: clamp(20px, 4vw, 40px); border-radius: 8px; background: var(--cream); color: var(--ink); }
+    .entry-column, .results-column { min-width: 0; }
+    .entry-column h3, .results-head h3 { margin: 0; font-family: var(--sans); font-size: 22px; letter-spacing: -.045em; }
+    .entry-help { margin: 8px 0 20px; color: #70485e; font-size: 12px; line-height: 1.55; }
+    .add-form { display: flex; gap: 8px; }
+    .name-input { min-width: 0; min-height: 45px; flex: 1; padding: 0 12px; border: 1px solid rgba(39, 19, 34, .25); border-radius: 4px; background: white; color: var(--ink); font-size: 13px; }
+    .button {
+      display: inline-flex;
+      min-height: 45px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--cream);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .07em;
+      text-align: center;
+      text-transform: uppercase;
+      transition: transform .18s, background .18s;
+    }
+    .button:hover:not(:disabled) { transform: translateY(-2px); background: var(--wine); }
+    .button:disabled { cursor: not-allowed; opacity: .45; }
+    .button-yellow { background: var(--yellow); color: var(--ink); }
+    .button-yellow:hover:not(:disabled) { background: #ffed7d; color: var(--ink); }
+    .button-pink { background: var(--magenta); color: white; }
+    .button-pink:hover:not(:disabled) { background: var(--wine); }
+    .participants { display: flex; min-height: 54px; flex-wrap: wrap; align-content: flex-start; gap: 7px; margin: 17px 0 0; padding: 0; list-style: none; }
+    .participant-chip { display: inline-flex; min-height: 31px; align-items: center; gap: 9px; padding: 4px 7px 4px 11px; border: 1px solid rgba(39, 19, 34, .17); border-radius: 99px; background: #ffe1ec; font-size: 11px; font-weight: 700; }
+    .remove-person { display: grid; width: 20px; height: 20px; padding: 0; place-items: center; border: 0; border-radius: 50%; background: rgba(39, 19, 34, .1); color: var(--ink); font-size: 14px; line-height: 1; }
+    .remove-person:hover:not(:disabled) { background: var(--magenta); color: white; }
+    .remove-person:disabled { cursor: default; opacity: .35; }
+    .draw-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+    .draw-message { min-height: 20px; margin: 11px 0 0; color: var(--magenta); font-size: 11px; font-weight: 700; }
+    .results-column { padding: 22px; border-radius: 6px; background: #f9dbe6; }
+    .results-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .results-count { color: #70485e; font-size: 10px; font-weight: 700; }
+    .pass-note { margin: 7px 0 15px; color: #70485e; font-size: 11px; line-height: 1.5; }
+    .secret-cards { display: grid; gap: 8px; }
+    .secret-card { display: flex; min-height: 67px; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid rgba(39, 19, 34, .13); border-radius: 5px; background: var(--cream); }
+    .giver-name { font-family: var(--sans); font-size: 14px; letter-spacing: -.03em; overflow-wrap: anywhere; }
+    .secret-controls { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; }
+    .secret-controls .button { min-height: 36px; padding-inline: 12px; font-size: 9px; }
+    .recipient { width: 100%; margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed rgba(39, 19, 34, .25); color: var(--magenta); font-size: 13px; font-weight: 800; text-align: center; }
+    .secret-card.is-revealed { flex-wrap: wrap; background: white; }
+    .privacy-note { margin: 13px 0 0; color: #70485e; font-size: 10px; line-height: 1.5; }
+
+    .finale { position: relative; display: grid; min-height: 78svh; align-items: center; overflow: hidden; background: var(--orange); color: var(--yellow); text-align: center; }
+    .finale::before, .finale::after { position: absolute; top: 50%; left: 50%; width: min(82vw, 760px); aspect-ratio: 1; border: 1px solid rgba(255, 229, 79, .35); border-radius: 50%; content: ""; transform: translate(-50%, -50%); }
+    .finale::after { width: min(62vw, 570px); }
+    .finale-content { position: relative; z-index: 1; padding-block: 80px; }
+    .finale .section-kicker { color: var(--ink); }
+    .finale h2 { font-size: clamp(57px, 12.2vw, 155px); }
+    .finale p { max-width: 510px; margin: 25px auto 0; color: var(--ink); font-size: clamp(15px, 2vw, 20px); font-weight: 700; line-height: 1.6; }
+    .finale a { display: inline-flex; margin-top: 26px; color: var(--ink); font-size: 10px; font-weight: 900; letter-spacing: .1em; text-decoration-thickness: 2px; text-underline-offset: 5px; text-transform: uppercase; }
+    footer { padding: 17px 0; background: var(--orange-dark); color: rgba(255, 245, 232, .8); font-size: 9px; letter-spacing: .07em; text-align: center; text-transform: uppercase; }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 38px, 600px); }
+      .hero-nav { padding: 19px; }
+      .hero-content { padding-block: 90px 56px; }
+      .hero h1 { font-size: clamp(70px, 17.2vw, 130px); }
+      .gift-stage { top: 37%; right: 0; width: min(66vw, 340px); opacity: .96; }
+      .hero-subline { position: relative; z-index: 2; margin-top: 20px; }
+      .hero-bottom { position: relative; z-index: 2; align-items: end; margin-top: 30px; }
+      .hero-footnote { right: 18px; bottom: 14px; font-size: 8px; }
+      .reveal-section { min-height: auto; }
+      .reveal-grid { grid-template-columns: 1fr; gap: 35px; }
+      .reveal-section h2 { font-size: clamp(58px, 11vw, 82px); }
+      .reveal-copy { margin-top: 17px; }
+      .countdown-card { width: min(100%, 500px); min-height: 390px; margin-inline: auto; }
+      .countdown-gift { height: 53%; }
+      .draw-heading { align-items: start; flex-direction: column; gap: 15px; }
+      .draw-heading p { max-width: 420px; }
+      .draw-panel { grid-template-columns: 1fr; }
+      .results-column { padding: 17px; }
+    }
+    @media (max-width: 420px) {
+      .wrap { width: calc(100% - 30px); }
+      .hero { min-height: max(720px, 100svh); }
+      .hero-nav { font-size: 8px; }
+      .nav-note { max-width: 115px; text-align: right; }
+      .hero-content { padding-top: 78px; }
+      .hero h1 { font-size: clamp(67px, 18.6vw, 82px); }
+      .gift-stage { top: 18%; right: 0; width: min(70vw, 260px); }
+      .hero-subline { max-width: 250px; font-size: 14px; }
+      .hero-bottom { margin-top: 26px; }
+      .hero-link { min-height: 42px; padding-inline: 13px; font-size: 9px; }
+      .scroll-cue { max-width: 83px; font-size: 8px; text-align: right; }
+      .reveal-section { padding-block: 65px; }
+      .reveal-section h2 { font-size: clamp(53px, 14vw, 68px); }
+      .reveal-copy { font-size: 13px; }
+      .countdown-card { min-height: 342px; padding: 20px; }
+      .countdown-grid { right: 15px; bottom: 16px; left: 15px; grid-template-columns: repeat(2, 1fr); row-gap: 13px; }
+      .time-unit:nth-child(3) { border-left: 0; }
+      .time-number { font-size: 29px; }
+      .draw-heading h2 { font-size: 60px; }
+      .draw-panel { padding: 19px; }
+      .add-form { align-items: stretch; }
+      .add-form .button { padding-inline: 12px; }
+      .results-head { align-items: start; flex-direction: column; gap: 4px; }
+      .secret-card { align-items: flex-start; flex-direction: column; }
+      .secret-controls { width: 100%; justify-content: stretch; }
+      .secret-controls .button { flex: 1; }
+      .finale h2 { font-size: 59px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .gift-motion { transform: rotateZ(-8deg) scale(.9) !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero" id="top" aria-labelledby="main-title">
+      <header class="hero-nav">
+        <div class="brand"><span class="brand-star" aria-hidden="true">✳</span> The Holiday Club</div>
+        <div class="nav-note">A little surprise goes a long way · No. 2027</div>
+      </header>
+
+      <div class="hero-content wrap">
+        <p class="section-kicker">One gift. One secret. A whole lot of joy.</p>
+        <h1 class="display" id="main-title"><span>Secret</span><span>Santa</span></h1>
+        <div class="hero-subline">Happy New Year 2027!</div>
+        <div class="hero-bottom">
+          <a class="hero-link" href="#the-secret">Make the magic happen <span aria-hidden="true">↓</span></a>
+          <span class="scroll-cue">Scroll to unwrap</span>
+        </div>
+      </div>
+
+      <div class="gift-stage" aria-hidden="true">
+        <div class="gift-motion" id="hero-gift">
+          <svg class="gift-art" viewBox="0 0 420 420">
+            <defs>
+              <linearGradient id="box-front" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#ffdf4e"/>
+                <stop offset="1" stop-color="#ffae32"/>
+              </linearGradient>
+              <linearGradient id="box-side" x1="0" x2="1">
+                <stop offset="0" stop-color="#ee7b28"/>
+                <stop offset="1" stop-color="#d94a22"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="215" cy="362" rx="125" ry="25" fill="#6e291c" opacity=".18"/>
+            <path d="M92 177 216 130l122 51-125 52z" fill="#ffef80"/>
+            <path d="m93 177 120 56v139L92 314z" fill="url(#box-front)"/>
+            <path d="m213 233 125-52v134l-125 57z" fill="url(#box-side)"/>
+            <path d="m180 143 37-14 123 52-38 17z" fill="#ffb5ce"/>
+            <path d="m179 143 39 17v202l-39-18z" fill="#f35d91"/>
+            <path d="m218 160 39-16v201l-39 17z" fill="#de3476"/>
+            <path d="m95 164 122-47 125 51-125 51z" fill="#ffc346"/>
+            <path d="m95 164 122 55v20L95 184z" fill="#ffe17b"/>
+            <path d="m217 219 125-51v21l-125 50z" fill="#f18d32"/>
+            <path d="M197 117c-49-32-66-67-40-77 25-10 48 28 60 68 15-46 39-74 60-62 24 14-1 48-49 74" fill="none" stroke="#e72f77" stroke-linecap="round" stroke-width="16"/>
+            <path d="m178 265 42-16v68l-42-17z" fill="#fff3cd"/>
+            <text x="199" y="291" fill="#d9431b" font-family="Arial, sans-serif" font-size="40" font-weight="900" text-anchor="middle">?</text>
+            <circle cx="123" cy="224" r="5" fill="#fff4bd" opacity=".8"/>
+            <circle cx="302" cy="228" r="5" fill="#ffbc85" opacity=".8"/>
+          </svg>
+        </div>
+      </div>
+      <div class="hero-footnote">The gift is a secret. The joy is not.</div>
+    </section>
+
+    <section class="reveal-section" id="the-secret" aria-labelledby="secret-title">
+      <div class="wrap reveal-grid">
+        <div>
+          <p class="section-kicker">A tiny bit of mystery</p>
+          <h2 class="display" id="secret-title">Who gives <span>to whom?</span></h2>
+          <p class="reveal-copy">Only you know. Gather your favorite people, draw a name for each one, and keep the surprise tucked away until gift day.</p>
+        </div>
+        <div class="countdown-card">
+          <p class="countdown-label">The countdown to a fresh start</p>
+          <svg class="countdown-gift" viewBox="0 0 300 260" role="img" aria-label="A pink gift box with a question mark">
+            <ellipse cx="154" cy="226" rx="91" ry="15" fill="#6f143f" opacity=".12"/>
+            <path d="m61 103 91-36 91 37-92 39z" fill="#ffe875"/>
+            <path d="m60 103 91 40v77l-91-37z" fill="#ef466c"/>
+            <path d="m151 143 92-39v78l-92 38z" fill="#cf205d"/>
+            <path d="m132 75 20-8 92 37-21 9z" fill="#fff1ce"/>
+            <path d="m132 75 20 9v133l-20-8z" fill="#ffb8d0"/>
+            <path d="m152 84 20-9v134l-20 8z" fill="#f77aa6"/>
+            <path d="M148 68c-42-23-50-47-31-52 15-4 28 21 37 47 12-29 31-49 42-39 13 12-7 31-36 46" fill="none" stroke="#d91468" stroke-linecap="round" stroke-width="12"/>
+            <circle cx="105" cy="145" r="20" fill="#fff2d6"/>
+            <text x="105" y="155" fill="#d91468" font-family="Arial, sans-serif" font-size="29" font-weight="900" text-anchor="middle">?</text>
+          </svg>
+          <div class="countdown-grid" id="countdown" aria-label="Countdown to New Year's Day 2027">
+            <div class="time-unit"><span class="time-number" id="days">--</span><span class="time-label">Days</span></div>
+            <div class="time-unit"><span class="time-number" id="hours">--</span><span class="time-label">Hours</span></div>
+            <div class="time-unit"><span class="time-number" id="minutes">--</span><span class="time-label">Minutes</span></div>
+            <div class="time-unit"><span class="time-number" id="seconds">--</span><span class="time-label">Seconds</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="draw-section" id="draw" aria-labelledby="draw-title">
+      <div class="wrap">
+        <div class="draw-heading">
+          <div>
+            <p class="section-kicker">The most secret part</p>
+            <h2 class="display" id="draw-title">Make the draw</h2>
+          </div>
+          <p>Add at least three people. Each person gets one name—and no one gets their own.</p>
+        </div>
+
+        <div class="draw-panel">
+          <div class="entry-column">
+            <h3>Who's in?</h3>
+            <p class="entry-help">Add everyone's name, one at a time. Use first names or nicknames.</p>
+            <form class="add-form" id="add-form">
+              <label class="sr-only" for="person-name">Participant name</label>
+              <input class="name-input" id="person-name" name="person-name" type="text" maxlength="40" autocomplete="off" placeholder="Type a name">
+              <button class="button button-pink" id="add-button" type="submit">Add name <span aria-hidden="true">+</span></button>
+            </form>
+            <ul class="participants" id="participants" aria-label="Participants"></ul>
+            <div class="draw-actions">
+              <button class="button button-yellow" id="draw-button" type="button" disabled>Start the secret draw</button>
+              <button class="button" id="edit-button" type="button" hidden>Edit names</button>
+            </div>
+            <p class="draw-message" id="draw-message" role="status" aria-live="polite">Add 3 or more people to get started.</p>
+          </div>
+
+          <div class="results-column" id="results-panel" aria-labelledby="results-title">
+            <div class="results-head">
+              <h3 id="results-title">Your secret cards</h3>
+              <span class="results-count" id="results-count">Not drawn yet</span>
+            </div>
+            <p class="pass-note" id="pass-note">When the cards are ready, pass the phone around one person at a time.</p>
+            <div class="secret-cards" id="secret-cards" aria-live="polite"></div>
+            <p class="privacy-note">This draw happens on this device. Names and matches are not sent or saved anywhere.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="finale" aria-labelledby="finale-title">
+      <div class="finale-content wrap">
+        <p class="section-kicker">The best gifts are wrapped in love</p>
+        <h2 class="display" id="finale-title">Happy New Year!</h2>
+        <p>May your year be full of warm surprises, generous hearts, and people who make every day feel a little brighter.</p>
+        <a href="#top">Wrap it up and start again ↑</a>
+      </div>
+    </section>
+  </main>
+  <footer>Made for good friends, secret gifts &amp; a very happy 2027.</footer>
+
+  <script>
+    (function () {
+      var hero = document.querySelector(".hero");
+      var giftStage = document.querySelector(".gift-stage");
+      var heroGift = document.getElementById("hero-gift");
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var scrollFrame = 0;
+      var giftHeight = 0;
+      var baseGiftTop = 0;
+
+      function measureGiftStage() {
+        giftHeight = giftStage.offsetHeight;
+        var cssTop = parseFloat(window.getComputedStyle(giftStage).top);
+        baseGiftTop = (Number.isFinite(cssTop) ? cssTop : window.innerHeight / 2) - giftHeight * 0.46;
+      }
+
+      function updateGiftOnScroll() {
+        scrollFrame = 0;
+        var distance = Math.max(1, hero.offsetHeight * 0.9);
+        var progress = Math.min(1, Math.max(0, window.scrollY / distance));
+        var heroBottom = hero.getBoundingClientRect().bottom;
+        var lift = Math.min(0, heroBottom - (baseGiftTop + giftHeight * 1.075));
+        giftStage.style.setProperty("--lift", lift + "px");
+        giftStage.style.opacity = String(Math.min(1, (1 - progress) / 0.16));
+        giftStage.style.visibility = progress >= 1 ? "hidden" : "visible";
+        if (reduceMotion.matches) return;
+        heroGift.style.setProperty("--turn", (-14 + progress * 374) + "deg");
+        heroGift.style.setProperty("--tilt", (-8 + progress * 16) + "deg");
+        heroGift.style.setProperty("--scale", (0.76 + progress * 0.39).toFixed(3));
+      }
+
+      window.addEventListener("scroll", function () {
+        if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateGiftOnScroll);
+      }, { passive: true });
+      window.addEventListener("resize", function () {
+        measureGiftStage();
+        updateGiftOnScroll();
+      });
+      measureGiftStage();
+      updateGiftOnScroll();
+
+      var countdownEls = {
+        days: document.getElementById("days"),
+        hours: document.getElementById("hours"),
+        minutes: document.getElementById("minutes"),
+        seconds: document.getElementById("seconds")
+      };
+      var countdown = document.getElementById("countdown");
+      var newYear = new Date(2027, 0, 1, 0, 0, 0).getTime();
+
+      function updateCountdown() {
+        var remaining = newYear - Date.now();
+        if (remaining <= 0) {
+          countdown.textContent = "2027 is here — let the celebrations begin!";
+          return;
+        }
+        var seconds = Math.floor(remaining / 1000);
+        countdownEls.days.textContent = String(Math.floor(seconds / 86400)).padStart(3, "0");
+        countdownEls.hours.textContent = String(Math.floor((seconds % 86400) / 3600)).padStart(2, "0");
+        countdownEls.minutes.textContent = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+        countdownEls.seconds.textContent = String(seconds % 60).padStart(2, "0");
+      }
+      updateCountdown();
+      window.setInterval(updateCountdown, 1000);
+
+      var participants = [];
+      var assignments = [];
+      var addForm = document.getElementById("add-form");
+      var nameInput = document.getElementById("person-name");
+      var addButton = document.getElementById("add-button");
+      var participantList = document.getElementById("participants");
+      var drawButton = document.getElementById("draw-button");
+      var editButton = document.getElementById("edit-button");
+      var message = document.getElementById("draw-message");
+      var resultsCount = document.getElementById("results-count");
+      var passNote = document.getElementById("pass-note");
+      var cardsContainer = document.getElementById("secret-cards");
+      var hasDrawn = false;
+
+      function renderParticipants() {
+        participantList.replaceChildren();
+        participants.forEach(function (name, index) {
+          var item = document.createElement("li");
+          var chip = document.createElement("span");
+          var remove = document.createElement("button");
+          item.className = "participant-chip";
+          chip.textContent = name;
+          remove.className = "remove-person";
+          remove.type = "button";
+          remove.textContent = "×";
+          remove.disabled = hasDrawn;
+          remove.setAttribute("aria-label", "Remove " + name);
+          remove.addEventListener("click", function () {
+            if (hasDrawn) return;
+            participants.splice(index, 1);
+            renderParticipants();
+          });
+          item.appendChild(chip);
+          item.appendChild(remove);
+          participantList.appendChild(item);
+        });
+        drawButton.disabled = participants.length < 3;
+        if (!hasDrawn) {
+          var remaining = 3 - participants.length;
+          message.textContent = remaining > 0
+            ? "Add " + remaining + " more " + (remaining === 1 ? "person" : "people") + " to get started."
+            : participants.length + " people are in. Ready to draw?";
+        }
+      }
+
+      addForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (hasDrawn) return;
+        var name = nameInput.value.trim();
+        if (!name) {
+          message.textContent = "Type a name before adding.";
+          nameInput.focus();
+          return;
+        }
+        var duplicate = participants.some(function (person) {
+          return person.toLocaleLowerCase() === name.toLocaleLowerCase();
+        });
+        if (duplicate) {
+          message.textContent = "That name is already on the list. Add each person only once.";
+          nameInput.select();
+          return;
+        }
+        participants.push(name);
+        nameInput.value = "";
+        renderParticipants();
+        nameInput.focus();
+      });
+
+      function hideAllRecipients() {
+        cardsContainer.querySelectorAll(".secret-card").forEach(function (card) {
+          card.classList.remove("is-revealed");
+          card.querySelector(".reveal-button").hidden = false;
+          card.querySelector(".hide-button").hidden = true;
+          var recipient = card.querySelector(".recipient");
+          recipient.hidden = true;
+          recipient.replaceChildren();
+        });
+      }
+
+      function createSecretCard(giver, recipientName) {
+        var card = document.createElement("article");
+        var giverLabel = document.createElement("strong");
+        var controls = document.createElement("div");
+        var reveal = document.createElement("button");
+        var hide = document.createElement("button");
+        var recipient = document.createElement("p");
+
+        card.className = "secret-card";
+        giverLabel.className = "giver-name";
+        giverLabel.textContent = giver;
+        controls.className = "secret-controls";
+        reveal.className = "button button-pink reveal-button";
+        reveal.type = "button";
+        reveal.textContent = "Reveal my match";
+        hide.className = "button hide-button";
+        hide.type = "button";
+        hide.textContent = "Hide & pass the phone";
+        hide.hidden = true;
+        recipient.className = "recipient";
+        recipient.setAttribute("aria-live", "polite");
+        recipient.hidden = true;
+        controls.appendChild(reveal);
+        controls.appendChild(hide);
+        card.appendChild(giverLabel);
+        card.appendChild(controls);
+        card.appendChild(recipient);
+
+        reveal.addEventListener("click", function () {
+          hideAllRecipients();
+          var recipientText = document.createElement("span");
+          var recipientValue = document.createElement("strong");
+          recipientText.textContent = "You're giving a gift to ";
+          recipientValue.textContent = recipientName;
+          recipient.appendChild(recipientText);
+          recipient.appendChild(recipientValue);
+          card.classList.add("is-revealed");
+          recipient.hidden = false;
+          reveal.hidden = true;
+          hide.hidden = false;
+          message.textContent = "Only " + giver + " should look. Memorize the name, then hide this card.";
+        });
+        hide.addEventListener("click", function () {
+          card.classList.remove("is-revealed");
+          recipient.hidden = true;
+          recipient.replaceChildren();
+          reveal.hidden = false;
+          hide.hidden = true;
+          message.textContent = "Hidden! Pass the phone to the next person.";
+          reveal.focus();
+        });
+        return card;
+      }
+
+      function makeDerangement(names) {
+        var shuffled = names.slice();
+        for (var index = shuffled.length - 1; index > 0; index--) {
+          var other = Math.floor(Math.random() * index);
+          var current = shuffled[index];
+          shuffled[index] = shuffled[other];
+          shuffled[other] = current;
+        }
+        return shuffled;
+      }
+
+      drawButton.addEventListener("click", function () {
+        if (participants.length < 3) {
+          message.textContent = "Add at least 3 people before starting the draw.";
+          return;
+        }
+        assignments = makeDerangement(participants);
+        cardsContainer.replaceChildren();
+        participants.forEach(function (giver, index) {
+          cardsContainer.appendChild(createSecretCard(giver, assignments[index]));
+        });
+        hasDrawn = true;
+        nameInput.disabled = true;
+        addButton.disabled = true;
+        renderParticipants();
+        editButton.hidden = false;
+        drawButton.textContent = "Shuffle again";
+        resultsCount.textContent = participants.length + " secret cards";
+        passNote.textContent = "Find your name, reveal only your own card, hide it, then pass the phone.";
+        message.textContent = "The draw is ready. Pass the phone to each person one at a time.";
+        document.getElementById("results-panel").scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
+      });
+
+      editButton.addEventListener("click", function () {
+        hideAllRecipients();
+        assignments = [];
+        cardsContainer.replaceChildren();
+        hasDrawn = false;
+        nameInput.disabled = false;
+        addButton.disabled = false;
+        editButton.hidden = true;
+        drawButton.textContent = "Start the secret draw";
+        resultsCount.textContent = "Not drawn yet";
+        passNote.textContent = "When the cards are ready, pass the phone around one person at a time.";
+        renderParticipants();
+        nameInput.focus();
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) hideAllRecipients();
+      });
+
+      renderParticipants();
+    }());
+  </script>
+</body>
+</html>
